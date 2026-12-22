@@ -23,7 +23,7 @@
   "key": "gaming",
   "name": "Real-time gaming",
   "fiveqi": 3,
-  "resource": "Delay-critical GBR",
+  "resource": "GBR",
   "pdb_ms": 50,
   "T_min": 7.0,
   "theta_Q": 1.2,

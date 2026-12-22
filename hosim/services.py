@@ -22,7 +22,7 @@ class Service:
     key: str
     name: str
     fiveqi: int          # standardised 5QI value
-    resource: str        # GBR / Non-GBR / Delay-critical GBR
+    resource: str        # GBR / Non-GBR
     pdb_ms: int          # packet delay budget [ms] (3GPP)
     T_min: float         # minimum useful time-of-stay [s]
     theta_Q: float       # minimum quality gain [dB]
@@ -33,7 +33,7 @@ class Service:
 SERVICES = [
     Service("voice",  "Conversational voice",              1, "GBR",                 100, 4.0, 0.7, 0.20),
     Service("vcall",  "Conversational video (video call)", 2, "GBR",                 150, 6.0, 1.0, 0.20),
-    Service("gaming", "Real-time gaming",                  3, "Delay-critical GBR",   50, 7.0, 1.2, 0.15),
+    Service("gaming", "Real-time gaming",                  3, "GBR",                  50, 7.0, 1.2, 0.15),
     Service("stream", "Buffered video streaming",          6, "Non-GBR",             300, 3.0, 1.5, 0.30),
     Service("web",    "Web browsing / background",         9, "Non-GBR",             300, 2.0, 0.4, 0.15),
 ]
