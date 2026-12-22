@@ -35,14 +35,23 @@ class MemA3(Base):
     tau_f       forgetting time constant of the counts [s]; None or 0 = no forgetting
     m_lo, m_hi  limits of the margin [dB]
 
+    shuffle     control for the revision: every outcome is stored at the place of another, randomly chosen
+                user (where that user is at that moment) instead of its own place, with the target and the
+                outcome unchanged.  The table then holds the same outcomes and the same spatial spread of
+                evidence, but no place-specific information.
+    pos_err     standard deviation [m] of the position error of the location that assigns users to bins (per axis,
+                first-order process with the correlation time pos_tau); 0 = exact positions.
+
     Attributes set from outside: `persist` keeps the counts across runs (used for
     the warm-up), `freeze` stops them from changing.
     """
 
     def __init__(self, hyst=4.0, ttt=0.1, eta=8.0, key="bin", res=40.0, kappa=3.0, tau_f=600.0,
-                 m_lo=0.0, m_hi=9.0, name="Mem-A3"):
+                 m_lo=0.0, m_hi=9.0, name="Mem-A3", shuffle=False, pos_err=0.0, pos_tau=5.0, rseed=0):
         self.hyst, self.ttt, self.eta, self.key, self.res = hyst, ttt, eta, key, res
         self.kappa, self.tau_f, self.m_lo, self.m_hi, self.name = kappa, tau_f, m_lo, m_hi, name
+        self.shuffle, self.pos_err, self.pos_tau = shuffle, pos_err, pos_tau
+        self.rng = np.random.default_rng(7919 + int(rseed))
         self.N = None                     # counts per (place, target, outcome)
         self.persist = False
         self.freeze = False
@@ -57,6 +66,8 @@ class MemA3(Base):
             n_places = self.nx * self.ny if self.key == "bin" else env.M
             self.N = np.zeros((n_places, env.M, 4), dtype=np.float32)
             self.G = np.zeros(4)          # network-wide counts of the four outcomes
+        self.U = U
+        self._perr = np.zeros((U, 2))             # position error of every user [m]
         self.k_now = np.zeros(U, dtype=int)       # place of every user in the current step
         self.k_ev = np.zeros(U, dtype=int)        # place where the user's last handover was decided
         self._off = None
@@ -66,8 +77,13 @@ class MemA3(Base):
         """Index of the place every user is in."""
         if self.key != "bin":
             return ctx["serv"].copy()
-        ix = np.clip(((ctx["x"] - self.x0) / self.res).astype(int), 0, self.nx - 1)
-        iy = np.clip(((ctx["y"] - self.y0) / self.res).astype(int), 0, self.ny - 1)
+        x, y = ctx["x"], ctx["y"]
+        if self.pos_err > 0:
+            r = np.exp(-self.P.dt / self.pos_tau)
+            self._perr = r * self._perr + np.sqrt(1 - r * r) * self.pos_err * self.rng.normal(size=self._perr.shape)
+            x, y = x + self._perr[:, 0], y + self._perr[:, 1]
+        ix = np.clip(((x - self.x0) / self.res).astype(int), 0, self.nx - 1)
+        iy = np.clip(((y - self.y0) / self.res).astype(int), 0, self.ny - 1)
         return iy * self.nx + ix
 
     def decide(self, ctx):
@@ -83,12 +99,14 @@ class MemA3(Base):
 
     def on_outcome(self, src, tgt, out, uidx, dwell, t):
         if not self.freeze:
-            np.add.at(self.N, (self.k_ev[uidx], tgt, out), 1.0)
+            kk = self.k_now[self.rng.integers(0, self.U, len(uidx))] if self.shuffle else self.k_ev[uidx]
+            np.add.at(self.N, (kk, tgt, out), 1.0)
             np.add.at(self.G, out, 1.0)
 
     def on_late(self, src, tgt, uidx, t):
         if not self.freeze:
-            np.add.at(self.N, (self.k_now[uidx], tgt, OUT_LATE), 1.0)
+            kk = self.k_now[self.rng.integers(0, self.U, len(uidx))] if self.shuffle else self.k_now[uidx]
+            np.add.at(self.N, (kk, tgt, OUT_LATE), 1.0)
             self.G[OUT_LATE] += len(uidx)
 
     def after_step(self, ctx, sinr_s, hoflag):

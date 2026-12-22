@@ -1,0 +1,24 @@
+ns-3: skill of the control runs (mean of 6 seeds) under the replay variants
+
+max |N0 - skill of the submitted analysis| = 0.00e+00
+label lag t_final - t_cmd: mean 2.95 s, 90th percentile 5.80 s
+
+env     ISD   v  change% |      N0      N1      N2      N3      N4 | rho full/win   n full/win   half full/win
+urban   200   8    -13.8 |   0.127   0.127   0.126   0.119   0.115 | 0.237/0.237     8.4/  7.9   0.64/0.64
+urban   200  16    -27.0 |   0.219   0.219   0.219   0.206   0.202 | 0.323/0.324    11.1/ 10.4   0.78/0.77
+urban   200  30    -45.8 |   0.328   0.328   0.327   0.308   0.303 | 0.429/0.427    13.0/ 12.3   0.89/0.89
+urban   400   8     -7.7 |   0.107   0.107   0.106   0.097   0.097 | 0.229/0.225     7.6/  7.2   0.60/0.58
+urban   400  16    -27.1 |   0.187   0.187   0.187   0.176   0.173 | 0.291/0.292    10.9/ 10.3   0.82/0.81
+urban   400  30    -49.7 |   0.304   0.304   0.304   0.289   0.285 | 0.403/0.401    15.5/ 14.6   0.92/0.91
+base    200   8     38.9 |  -0.014  -0.014  -0.014  -0.004  -0.004 | 0.194/0.188     3.0/  2.9   0.11/0.11
+base    200  16      8.7 |   0.021   0.021   0.021   0.024   0.023 | 0.253/0.258     4.4/  4.2   0.29/0.27
+base    200  30     -1.7 |   0.063   0.063   0.064   0.062   0.060 | 0.284/0.285     6.6/  6.3   0.37/0.34
+base    400   8      1.8 |   0.003   0.003   0.003   0.005   0.005 | 0.231/0.226     1.5/  1.4   nan/nan
+base    400  16      8.3 |  -0.003  -0.003  -0.003   0.001   0.000 | 0.192/0.191     1.8/  1.7   nan/nan
+base    400  30      8.5 |   0.020   0.020   0.020   0.021   0.020 | 0.246/0.242     2.3/  2.2   0.27/0.23
+
+N0: rank correlation of skill with the change of unnecessary handovers -0.923; threshold 0.0622 from the matching system-level variant: sign right in 12 of 12
+N1: rank correlation of skill with the change of unnecessary handovers -0.923; threshold 0.0622 from the matching system-level variant: sign right in 12 of 12
+N2: rank correlation of skill with the change of unnecessary handovers -0.923; threshold 0.0620 from the matching system-level variant: sign right in 12 of 12
+N3: rank correlation of skill with the change of unnecessary handovers -0.923; threshold 0.0386 from the matching system-level variant: sign right in 12 of 12
+N4: rank correlation of skill with the change of unnecessary handovers -0.923; threshold 0.0347 from the matching system-level variant: sign right in 12 of 12

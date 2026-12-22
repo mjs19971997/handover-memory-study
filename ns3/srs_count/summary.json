@@ -1,0 +1,12 @@
+{
+ "runs": 144,
+ "runs_with_drop": 62,
+ "total_drops": 393,
+ "max_per_run": 26,
+ "runs_same": 135,
+ "runs_differ": 9,
+ "differ_without_drop": 7,
+ "max_rel_attempts": 0.0282,
+ "max_rel_unnecessary": 0.125,
+ "differ_group": "mem_base, seeds 3 and 4"
+}

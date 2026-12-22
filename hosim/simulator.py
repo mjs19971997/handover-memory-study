@@ -82,6 +82,8 @@ class SimParams:
     # --- error injected into the motion estimate passed to the decision rule ---
     head_err: float = 0.0      # heading error std [rad]
     speed_err: float = 0.0     # relative speed error std
+    # --- event semantics of the outcome feedback after a radio-link failure ---
+    legacy_late_feedback: bool = False   # True: a user whose RLF ends a pending handover also gets a "too late" record (the behaviour before the correction)
     seed: int = 7
 
 
@@ -363,7 +365,7 @@ def simulate(env, pol, traj, svc, P, seed=0, switch_at=None, curve_bin=None, log
 
     C = dict(HO=0, cls=0, un=0, fail=0, pp=0, rlf=0, hof_late=0, cens=0,
              c_pp=0, c_short=0, c_gain=0, d_noguard=0, d_and=0, d_dwell=0, d_legacy=0,
-             rescue=0, dwell_sum=0.0)
+             rescue=0, dwell_sum=0.0, rlf_pending=0, late_dup=0)
     svcC = np.zeros((len(SERVICES), 2))
     thr_sum = np.zeros(U); dem_sum = np.zeros(U); out_steps = np.zeros(U)
     sinr_sum = 0.0; rsrp_sum = 0.0; nstep = 0; int_time = 0.0
@@ -464,8 +466,14 @@ def simulate(env, pol, traj, svc, P, seed=0, switch_at=None, curve_bin=None, log
         rl = np.where(n310 >= P.T310)[0]
         if len(rl):
             C["rlf"] += len(rl)
-            finalize(rl[ea[rl]], t, "rlf")
-            lt = rl[~ea[rl]]                           # RLF with no recent handover: too late
+            had_ev = ea[rl].copy()                     # decided before finalize() clears the pending flags
+            C["rlf_pending"] += int(had_ev.sum())      # RLFs of users with a pending handover (early failures)
+            finalize(rl[had_ev], t, "rlf")
+            if P.legacy_late_feedback:                 # behaviour of the submitted version: finalised users counted again
+                lt = rl[~ea[rl]]
+                C["late_dup"] += int(had_ev.sum())
+            else:
+                lt = rl[~had_ev]                       # RLF with no recent handover: too late
             if len(lt):
                 mm = np.where(env.nbmask[serv[lt]], meas[lt], -1e9)
                 if log is not None:
@@ -590,6 +598,7 @@ def simulate(env, pol, traj, svc, P, seed=0, switch_at=None, curve_bin=None, log
         "UHR_noguard": C["d_noguard"] / cls, "UHR_and": C["d_and"] / cls,
         "UHR_dwell": C["d_dwell"] / cls, "UHR_legacy": C["d_legacy"] / cls,
         "rescue": C["rescue"], "censored": C["cens"],
+        "rlf_pending": C["rlf_pending"], "late_dup": C["late_dup"],
         "dec_us": 1e6 * t_dec / (U * S),
     }
     for i, kk in enumerate(SVC_KEYS):

@@ -1,0 +1,50 @@
+A. Matched predictors of the sign of the effect over 53 environments (higher value = gain expected); threshold chosen by the same rule
+predictor                           Spearman threshold in-sample     LOO     LPO     LSO     LDO
+skill, table per (40 m bin, target)    -0.928    0.0386     0.906   0.849   0.868   0.830   0.830
+skill, table per (serving, target) cell pair    -0.908    0.0326     0.962   0.943   0.925   0.943   0.943
+skill, table per target cell only     -0.905    0.0210     0.943   0.868   0.887   0.887   0.887
+events per place (40 m bin, target)    -0.945    4.3054     1.000   1.000   0.830   1.000   1.000
+repeatability rho                     -0.117    0.1891     0.642   0.623   0.226   0.604   0.623
+handovers per user-minute             -0.770    6.6108     0.925   0.887   0.830   0.887   0.811
+always expecting a gain: 35 of 53 = 0.660
+
+B. Observable label against evaluation label, all events of the long control logs (rows: evaluation label, columns: observable label)
+                    late       early unnecessary      useful    recall
+late              484050           0           0           0     1.000
+early                  0        4056           0           0     1.000
+unnecessary            0           0     2072191      238618     0.897
+useful                 0           0       13191     2638994     0.995
+   precision of observable 'late': 1.000
+   precision of observable 'early': 1.000
+   precision of observable 'unnecessary': 0.994
+   precision of observable 'useful': 0.917
+overall agreement 0.9538
+skill with the observable label vs with the evaluation label: mean difference -0.0046, max |difference| 0.0222, Pearson 0.9985
+  observable label: Spearman -0.928, threshold 0.0386, in-sample 0.906, LOO 0.849
+  evaluation label: Spearman -0.916, threshold 0.0562, in-sample 0.906, LOO 0.830
+
+C. Uncertainty
+Spearman(skill, change): -0.928, bootstrap over environments 95% interval [-0.961, -0.863]
+leave-one-out accuracy 45 of 53, Wilson 95% interval [0.729, 0.921]
+environments whose change has the same sign in every seed: 48 of 53 (3 seeds: 25+25 cells; 6 seeds: 3 profiles)
+band [0.02, 0.07]: below 10 environments, 10 of them lose; above 33, 31 of them gain; indeterminate band 10 (of which 4 gain, 6 lose or no change)
+band [0.03, 0.06]: below 14 environments, 13 of them lose; above 34, 32 of them gain; indeterminate band 5 (of which 2 gain, 3 lose or no change)
+band [0.02, 0.10]: below 10 environments, 10 of them lose; above 25, 25 of them gain; indeterminate band 18 (of which 10 gain, 8 lose or no change)
+environments with |change| <= 5%: 6 of 53 (their sign is not resolved by 3 to 6 seeds)
+
+D. Costs: memory rule against A3 control, reference environment, paired by seed (new rerun)
+profile         UHO %   fail %  rate pts   sig/min     sig %  interr.%  int. pts
+pedestrian      +28.7     +7.6     -0.33     +0.98      +7.4      +7.4     +0.01
+vehicular        +0.6     +6.1     -0.52     -1.68      -3.2      -4.1     -0.02
+street          -21.4     +2.7     -0.61     -7.14     -13.3     -15.0     -0.07
+highway         -65.0     -3.9     -2.37    -30.67     -31.5     -34.7     -0.28
+train           -25.2    +34.8     -2.81    -16.68     -11.0     -16.3     -0.21
+(rate pts: change of delivered-to-demanded rate in percentage points; sig: signalling messages per user-minute; interr.: time lost to handover interruptions)
+
+Constraint view over the 53 environments: environments with fewer unnecessary handovers AND failures not above +x %% AND rate loss not above y points
+  failures <= +0%, rate loss <= 1 pts: 3 of 53
+  failures <= +5%, rate loss <= 1 pts: 4 of 53
+  failures <= +10%, rate loss <= 1 pts: 5 of 53
+  failures <= +5%, rate loss <= 2 pts: 8 of 53
+  failures <= +10%, rate loss <= 3 pts: 13 of 53
+  failures <= +100%, rate loss <= 100 pts: 35 of 53

@@ -1,0 +1,20 @@
+ns-3: sign of the effect predicted by each predictor, threshold fixed from the system-level study (higher = gain)
+
+env     ISD   v  change%      p |    skill  cell-pair target-only      n
+urban   200   8    -13.8  0.031 |    0.119      0.021       0.025    8.4
+urban   200  16    -27.0  0.031 |    0.206      0.040       0.039   11.1
+urban   200  30    -45.8  0.031 |    0.308      0.046       0.028   13.0
+urban   400   8     -7.7  0.031 |    0.097     -0.008       0.004    7.6
+urban   400  16    -27.1  0.031 |    0.176      0.006      -0.002   10.9
+urban   400  30    -49.7  0.031 |    0.289      0.020      -0.002   15.5
+base    200   8     38.9  0.031 |   -0.004     -0.035      -0.010    3.0
+base    200  16      8.7  0.031 |    0.024     -0.021      -0.004    4.4
+base    200  30     -1.7  0.688 |    0.062     -0.009      -0.002    6.6
+base    400   8      1.8  1.000 |    0.005     -0.038      -0.011    1.5
+base    400  16      8.3  0.062 |    0.001     -0.029      -0.009    1.8
+base    400  30      8.5  0.031 |    0.021     -0.020      -0.004    2.3
+
+skill, bin table           threshold 0.0386: sign right in 12 of 12; of the 9 configurations with a significant change: 9
+skill, cell-pair table     threshold 0.0326: sign right in 7 of 12; of the 9 configurations with a significant change: 5
+skill, target-only table   threshold 0.0210: sign right in 8 of 12; of the 9 configurations with a significant change: 6
+events per place           threshold 4.3054: sign right in 11 of 12; of the 9 configurations with a significant change: 8

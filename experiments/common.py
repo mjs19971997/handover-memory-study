@@ -46,6 +46,10 @@ def shadow(phi, d_corr=50.0):
 def get_map(name):
     """Radio map (cell positions and path-loss fits) of an environment.  Cached per process."""
     if name not in _MAP:
+        if name in ("PPP-60", "HEX-30"):                       # layouts of the revision (experiments/layouts.py)
+            import layouts
+            _MAP[name] = layouts.build(name, get_map("UDN-40"))
+            return _MAP[name]
         if name not in DS:
             raise KeyError(f"Unknown environment {name!r}; known: {', '.join(DS)}")
         if not os.path.exists(DS[name]):

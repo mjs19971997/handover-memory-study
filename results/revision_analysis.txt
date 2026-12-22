@@ -1,0 +1,45 @@
+Pack 1 rows: 710; pack 2 rows: 2848
+threshold of the study (labels used when known, forgetting 600 s): 0.0386
+
+1. Shuffled history (reviewer 1, point 5): change of unnecessary handovers and failures against A3, real history against shuffled history
+environment  seeds |  UHO real  UHO shuf | fail real fail shuf
+pedestrian       6 |    +28.7%     +7.5% |     +7.6%     -0.8%
+vehicular        6 |     +0.6%    +14.3% |     +6.1%     +1.0%
+street           6 |    -21.4%    +21.0% |     +2.7%     +5.5%
+highway          6 |    -65.0%    +80.1% |     -3.9%     +5.0%
+train            6 |    -25.2%    -13.1% |    +34.8%    +21.0%
+sweep cells (street and highway, 3 seeds): real history lowers unnecessary handovers more than the shuffled history in 41 of 50 cells; mean difference -79.1 points
+
+2. Position error (reviewer 3, point 1): change against A3 [%] of unnecessary handovers (failures) by error in the bin assignment
+profile                 0 m             5 m            10 m            20 m            50 m           100 m
+pedestrian    +28.7% ( +7.6%)   +34.2% ( +9.2%)   +47.2% ( +3.2%)   +62.7% ( -1.6%)   +83.5% (-12.0%)   +87.7% ( -8.0%)
+street        -21.4% ( +2.7%)   -16.4% ( +3.4%)    -9.1% ( +4.2%)    +7.8% ( +2.0%)   +42.9% ( -5.4%)   +60.3% ( -6.1%)
+highway       -65.0% ( -3.9%)   -63.1% ( -7.9%)   -60.1% ( -5.5%)   -53.3% ( -1.5%)   -23.8% ( +1.0%)   +13.5% ( -2.7%)
+
+3. Thresholds of the outcome labels (reviewer 1, point 7): change of unnecessary handovers against A3 [%%] by scale (minimum stay, quality gain); the labels used for learning and for evaluation are scaled together
+profile          (1,1)  (0.5,0.5)    (0.5,1)    (1,0.5)      (1,2)      (2,1)      (2,2)
+pedestrian      +28.7%     +18.6%     +29.3%     +27.9%     +21.7%     +19.0%     +11.2%
+vehicular        +0.6%     +11.8%     +13.6%      +0.4%      +0.3%     -12.3%     -12.6%
+street          -21.4%      +3.3%      +5.0%     -20.6%     -21.3%     -31.8%     -30.8%
+highway         -65.0%     -59.2%     -60.1%     -65.2%     -64.0%     -61.2%     -60.2%
+train           -25.2%     -23.9%     -24.7%     -26.2%     -26.2%     -26.9%     -26.1%
+skill (mean of seeds 1-3) / change of unnecessary handovers, one point per (profile, scale):
+  30 points; Spearman -0.906; sign right with the threshold 0.0386 in 26 of 30
+
+4. Other layouts (reviewer 1, point 6; reviewer 3, point 7): the threshold of the study applied without any change
+PPP-60: 53 environments (5 profiles + sweep); 40 with fewer unnecessary handovers; Spearman(skill, change) -0.873; threshold 0.0386 of the study: sign right in 50 of 53 (94.3 %); always expecting a gain 75.5 %; best threshold on this layout 0.0477 (98.1 %)
+   environments with skill in [0.02, 0.07]: 11; outside the band the sign is right in 42 of 42
+HEX-30: 53 environments (5 profiles + sweep); 39 with fewer unnecessary handovers; Spearman(skill, change) -0.960; threshold 0.0386 of the study: sign right in 49 of 53 (92.5 %); always expecting a gain 73.6 %; best threshold on this layout 0.0477 (94.3 %)
+   environments with skill in [0.02, 0.07]: 9; outside the band the sign is right in 43 of 44
+strength on validation seeds (UHO and failures per user-minute, mean over two seeds, street + highway):
+  PPP-60  A3: 3.14 / 0.76; eta 4: 2.26 / 0.70; eta 8: 1.75 / 0.72; eta 12: 1.58 / 0.72; eta 24: 1.41 / 0.82
+  HEX-30  A3: 1.57 / 0.07; eta 4: 0.86 / 0.06; eta 8: 0.58 / 0.05; eta 12: 0.52 / 0.05; eta 24: 0.45 / 0.05
+
+5. Ten seeds per cell of the propagation sweep (reviewer 1, point 6; reviewer 3, point 9)
+environments 53; seeds per sweep cell: min 6, max 10
+Spearman(skill, change) -0.931
+threshold 0.0615, in-sample 49 of 53 (92.5 %), leave-one-out 84.9 %, leave-profile-out 88.7 %; always expecting a gain 67.9 %
+environments whose change differs from zero at the 5 % level (paired t over seeds): 48 of 53
+  of these the sign is right with the threshold of the study (0.0386): 45 of 48; with the threshold fitted now (0.0615): 45 of 48
+  band [0.02, 0.07]: below 10, 10 lose; above 33, 32 gain; indeterminate 10
+  band [0.03, 0.06]: below 13, 12 lose; above 35, 33 gain; indeterminate 5

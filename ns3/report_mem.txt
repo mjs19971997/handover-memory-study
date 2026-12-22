@@ -4,18 +4,18 @@ root: .
 urban scenario: 180 runs (0 with outcome counts that do not add up); rule: A3 h4_t100
   Part 1: repeatability of outcomes by place, control runs (eta = 0)
     cell              runs     rho n/place   skill     law    half  events un share
-    ISD 200, 8 m/s       6   0.237    8.39   0.127   0.138   0.642    2646   0.422   (mean of the runs)
-                             0.238   45.61   0.202   0.207   0.842   15873   0.422   (seeds pooled as one log)
-    ISD 200, 16 m/s      6   0.323   11.06   0.219   0.233   0.780    3415   0.487   (mean of the runs)
-                             0.330   59.39   0.305   0.307   0.900   20488   0.487   (seeds pooled as one log)
-    ISD 200, 30 m/s      6   0.429   13.01   0.328   0.349   0.889    3890   0.502   (mean of the runs)
-                             0.443   68.84   0.420   0.425   0.973   23337   0.502   (seeds pooled as one log)
-    ISD 400, 8 m/s       6   0.229    7.56   0.107   0.133   0.598    1252   0.404   (mean of the runs)
-                             0.245   30.65   0.196   0.212   0.874    7509   0.404   (seeds pooled as one log)
-    ISD 400, 16 m/s      6   0.291   10.89   0.187   0.211   0.819    1704   0.433   (mean of the runs)
-                             0.313   44.27   0.279   0.289   0.952   10227   0.433   (seeds pooled as one log)
-    ISD 400, 30 m/s      6   0.403   15.49   0.304   0.338   0.921    2133   0.386   (mean of the runs)
-                             0.416   63.05   0.386   0.399   0.988   12799   0.386   (seeds pooled as one log)
+    ISD 200, 8 m/s       6   0.237    7.90   0.119   0.134   0.638    2467   0.422   (mean of the runs)
+                             0.239   42.78   0.117   0.207   0.838   14801   0.422   (seeds pooled as one log)
+    ISD 200, 16 m/s      6   0.324   10.37   0.206   0.230   0.771    3172   0.485   (mean of the runs)
+                             0.331   55.17   0.206   0.306   0.894   19033   0.485   (seeds pooled as one log)
+    ISD 200, 30 m/s      6   0.427   12.29   0.308   0.345   0.885    3629   0.502   (mean of the runs)
+                             0.442   64.23   0.305   0.423   0.973   21775   0.502   (seeds pooled as one log)
+    ISD 400, 8 m/s       6   0.225    7.23   0.097   0.127   0.575    1164   0.404   (mean of the runs)
+                             0.244   28.85   0.096   0.208   0.868    6982   0.404   (seeds pooled as one log)
+    ISD 400, 16 m/s      6   0.292   10.32   0.176   0.208   0.812    1593   0.433   (mean of the runs)
+                             0.315   41.75   0.175   0.289   0.953    9560   0.433   (seeds pooled as one log)
+    ISD 400, 30 m/s      6   0.401   14.64   0.289   0.333   0.911    1990   0.385   (mean of the runs)
+                             0.415   59.39   0.287   0.397   0.984   11938   0.385   (seeds pooled as one log)
   Part 2: change against the control (eta = 0), paired by seed; rates per UE-minute
     ISD 200 m, 8 m/s
       eta  0 dB:  UHO 3.895  failures 0.002  handovers 8.840
@@ -67,18 +67,18 @@ urban scenario: 180 runs (0 with outcome counts that do not add up); rule: A3 h4
 base scenario: 180 runs (0 with outcome counts that do not add up); rule: A3 h4_t100
   Part 1: repeatability of outcomes by place, control runs (eta = 0)
     cell              runs     rho n/place   skill     law    half  events un share
-    ISD 200, 8 m/s       6   0.194    2.97  -0.014   0.052   0.113    1117   0.175   (mean of the runs)
-                             0.144   10.28   0.010   0.081   0.256    6703   0.175   (seeds pooled as one log)
-    ISD 200, 16 m/s      6   0.253    4.42   0.021   0.113   0.288    1948   0.209   (mean of the runs)
-                             0.204   16.34   0.086   0.152   0.589   11685   0.209   (seeds pooled as one log)
-    ISD 200, 30 m/s      6   0.284    6.62   0.063   0.170   0.372    3134   0.212   (mean of the runs)
-                             0.256   25.30   0.150   0.218   0.777   18801   0.212   (seeds pooled as one log)
-    ISD 400, 8 m/s       6   0.231    1.48   0.003   0.024     nan     980   0.237   (mean of the runs)
-                             0.143    3.84  -0.008   0.040   0.184    5880   0.237   (seeds pooled as one log)
-    ISD 400, 16 m/s      6   0.192    1.80  -0.003   0.026     nan    1550   0.281   (mean of the runs)
-                             0.174    5.34   0.022   0.073   0.293    9300   0.281   (seeds pooled as one log)
-    ISD 400, 30 m/s      6   0.246    2.28   0.020   0.057   0.270    2343   0.314   (mean of the runs)
-                             0.229    7.59   0.082   0.132   0.581   14056   0.315   (seeds pooled as one log)
+    ISD 200, 8 m/s       6   0.188    2.86  -0.004   0.047   0.114    1042   0.176   (mean of the runs)
+                             0.142    9.82  -0.003   0.078   0.286    6253   0.176   (seeds pooled as one log)
+    ISD 200, 16 m/s      6   0.258    4.22   0.024   0.113   0.273    1823   0.211   (mean of the runs)
+                             0.205   15.52   0.024   0.151   0.605   10939   0.211   (seeds pooled as one log)
+    ISD 200, 30 m/s      6   0.285    6.29   0.062   0.166   0.339    2921   0.211   (mean of the runs)
+                             0.254   23.85   0.062   0.214   0.770   17528   0.211   (seeds pooled as one log)
+    ISD 400, 8 m/s       6   0.226    1.45   0.005   0.022     nan     914   0.237   (mean of the runs)
+                             0.146    3.65   0.006   0.039   0.199    5481   0.237   (seeds pooled as one log)
+    ISD 400, 16 m/s      6   0.191    1.74   0.001   0.024     nan    1448   0.280   (mean of the runs)
+                             0.175    5.09  -0.000   0.071   0.287    8687   0.280   (seeds pooled as one log)
+    ISD 400, 30 m/s      6   0.242    2.19   0.021   0.052   0.234    2184   0.315   (mean of the runs)
+                             0.229    7.23   0.020   0.129   0.549   13106   0.315   (seeds pooled as one log)
   Part 2: change against the control (eta = 0), paired by seed; rates per UE-minute
     ISD 200 m, 8 m/s
       eta  0 dB:  UHO 0.652  failures 0.000  handovers 3.739

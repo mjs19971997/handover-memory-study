@@ -1,0 +1,12 @@
+Replay of the offline diagnostic (system-level simulator, 53 environments); change = UHO change of the memory rule
+
+max |V0 - repeatability().skill| over the environments: 0.00e+00
+label lag (dwell): mean 2.96 s, 90th percentile 5.62 s (means over environments 2.96 / 5.62)
+
+var  rS(skill) thr       in-sample LOO       LPO        mean skill ped / veh / street / highway / train (ref env)
+V0   -0.920    0.0622    0.906     0.830     0.868      0.006 / 0.060 / 0.128 / 0.372 / 0.376   (plateau 0.060-0.064; LSO 0.830, LDO 0.830)
+V1   -0.922    0.0620    0.906     0.830     0.868      0.006 / 0.060 / 0.128 / 0.372 / 0.370   (plateau 0.060-0.064; LSO 0.830, LDO 0.830)
+V2   -0.928    0.0386    0.906     0.849     0.868      0.008 / 0.057 / 0.120 / 0.367 / 0.368   (plateau 0.038-0.063; LSO 0.830, LDO 0.830)
+V3   -0.929    0.0347    0.906     0.849     0.868      0.007 / 0.052 / 0.109 / 0.351 / 0.339   (plateau 0.035-0.058; LSO 0.830, LDO 0.830)
+V4   -0.928    0.0387    0.906     0.849     0.868      0.008 / 0.057 / 0.120 / 0.367 / 0.375   (plateau 0.038-0.064; LSO 0.830, LDO 0.830)
+V5   -0.944    0.0656    0.962     0.925     0.906      0.009 / 0.066 / 0.129 / 0.371 / 0.373   (plateau 0.066-0.066; LSO 0.925, LDO 0.906)

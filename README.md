@@ -209,26 +209,26 @@ Rates are per user-minute; `n`, `rho` and `skill` come from the control logs. Pr
 | Mobility | Unnecessary HO, A3 | Unnecessary HO, memory | Change | Failures, A3 | Failures, memory | Change | `n` | `rho` | `skill` |
 |---|---|---|---|---|---|---|---|---|---|
 | Pedestrian | 0.39 | 0.51 | +29% | 0.035 | 0.038 | +8% | 1.7 | 0.25 | 0.01 |
-| Vehicular, open area | 1.44 | 1.44 | 0% | 0.32 | 0.34 | +6% | 3.4 | 0.38 | 0.06 |
-| Vehicular, street grid | 1.54 | 1.21 | -21% | 0.37 | 0.37 | +1% | 5.0 | 0.39 | 0.13 |
-| Highway | 3.92 | 1.39 | -65% | 0.67 | 0.65 | -3% | 33.0 | 0.43 | 0.37 |
-| High-speed train | 8.01 | 5.93 | -26% | 1.05 | 1.43 | +37% | 145.6 | 0.41 | 0.38 |
+| Vehicular, open area | 1.44 | 1.45 | +1% | 0.320 | 0.340 | +6% | 3.4 | 0.38 | 0.06 |
+| Vehicular, street grid | 1.54 | 1.21 | -21% | 0.367 | 0.377 | +3% | 5.1 | 0.39 | 0.12 |
+| Highway | 3.92 | 1.37 | -65% | 0.666 | 0.640 | -4% | 33.2 | 0.43 | 0.36 |
+| High-speed train | 8.01 | 5.99 | -25% | 1.045 | 1.409 | +35% | 146.6 | 0.40 | 0.37 |
 
 Over the propagation sweep (key `sweep`) the change of the unnecessary handovers goes from
--38% to +49% on the street grid and from -66% to -6% on the highway. Across the 53
+-38% to +50% on the street grid and from -67% to -4% on the highway. Across the 53
 environments (25 propagation settings on the street grid, 25 on the highway, and the three
 other profiles) the Spearman rank correlation between an index of the control log and the
-change of the unnecessary handovers is -0.10 for `rho`, -0.95 for `n`, -0.92 for `skill` and
--0.93 for `half`; a threshold of 0.03 on `skill` separates gain from loss in 91% of the
+change of the unnecessary handovers is -0.12 for `rho`, -0.95 for `n`, -0.93 for `skill` and
+-0.93 for `half`; a threshold of 0.039 on `skill` separates gain from loss in 91% of the
 environments (key `predict`). That figure is in-sample. `experiments/threshold_eval.py` repeats
-the choice of the threshold with environments held out (`results/threshold_eval.txt`): 87%
-with each environment held out in turn (46 of 53; the threshold stays between 0.031 and
-0.060), 91% with a whole mobility profile held out, 87% with a whole value of the shared
-share or of the decorrelation distance held out, against 68% for always expecting a gain.
+the choice of the threshold with environments held out (`results/threshold_eval.txt`): 85%
+with each environment held out in turn (45 of 53; the threshold stays between 0.033 and
+0.060), 87% with a whole mobility profile held out, 83% with a whole value of the shared
+share or of the decorrelation distance held out, against 66% for always expecting a gain.
 With the threshold fixed from these 53 environments, the sign is as predicted in all 12 ns-3
 configurations; in 9 of them the change differs from zero. The comparison with the threshold
 was not part of the plan of the ns-3 runs (`ns3/PLAN_MEM.md` states its expectation in terms
-of `rho`), and any threshold between 0.021 and 0.063 gives the same result there. The paper
+of `rho`), and any threshold between 0.025 and 0.062 gives the same result there. The paper
 discusses these results and their limits.
 
 The figures of the results:
@@ -331,6 +331,30 @@ A decision rule is a subclass of `hosim.policies.Base` that implements `decide(c
 returns, per user, the target cell or -1 to stay; the hooks `on_outcome`, `on_late` and
 `after_step` report the observable outcomes back to it. `memstudy/rule.py` is a complete
 example of about a hundred lines.
+
+## Changes in version 1.1.0 (revision)
+
+- **Correction in `hosim/simulator.py`.** A user whose radio link failed while a handover was
+  pending received the outcome "late" a second time: the outcome of the pending handover was
+  recorded first, and the user was then counted again among the users without a pending
+  handover. The duplicate is removed. It occurred in 0.15% of the handovers (4610 events in
+  354 memory runs); the A3 control runs are unchanged. `SimParams.legacy_late_feedback = True`
+  restores the old behaviour, and the counters `rlf_pending` and `late_dup` are in every result row.
+- **All runs repeated**, so every number in `results/` is from the corrected simulator.
+  `results/CHECK.txt` lists the comparison with the previous results.
+- **Skill index.** `memstudy.repeatability.replay_skill` now replays the log as a deployed rule
+  would see it: a label is used once it is known (dwell time after the attempt), outcomes are
+  forgotten with a time constant of 600 s, and the first 10% of the log are a burn-in. The
+  conventions are compared in `results/replay_variants.txt` and, for ns-3, in
+  `results/replay_ns3.txt`; the earlier convention is kept as `skill_legacy`.
+- **New analyses** (`experiments/review_analyses.py`, `revision_analysis.py`): other predictors of the
+  effect, labels as observable by a gNB against the evaluation labels, uncertainty of the
+  threshold, signalling and interruption costs.
+- **New control runs** (`experiments/run_revision.py`, results in `results/pack2/`): history
+  shuffled between places, position error, label thresholds, two further layouts
+  (`experiments/layouts.py`) and ten seeds.
+- **ns-3.** The analysis (`ns3/analyze_mem.py`) uses the replay of the skill above; the dropped
+  sounding reference signals of the changed NR module were counted in 144 runs (`ns3/srs_count/`).
 
 ## Licence
 

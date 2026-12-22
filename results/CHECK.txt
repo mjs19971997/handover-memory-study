@@ -1,0 +1,4 @@
+runs finished now: 710; runs of the submitted version: 710
+control (A3) runs with the same ids: 356; identical counts of handovers, unnecessary and failed: 356
+   (A3 ignores the feedback, so every one of them must be identical; if not, the PC's numpy differs)
+memory runs: 354; RLFs that end a pending handover (the path of the correction): 4610 in total, per run min 0, max 175

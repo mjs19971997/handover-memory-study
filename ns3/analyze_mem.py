@@ -97,6 +97,10 @@ ROOT = os.path.join(HERE, "smoke") if "--smoke" in sys.argv else HERE
 for _i, _a in enumerate(sys.argv):          # --root <dir>: analyse a copy of the stage folders elsewhere
     if _a == "--root" and _i + 1 < len(sys.argv):
         ROOT = os.path.abspath(sys.argv[_i + 1])
+OUTDIR = ROOT
+for _i, _a in enumerate(sys.argv):          # --out <dir>: write report_mem.txt / report_mem.json there (default: ROOT)
+    if _a == "--out" and _i + 1 < len(sys.argv):
+        OUTDIR = os.path.abspath(sys.argv[_i + 1])
 FOLDERS = [("urban", "mem_urban"), ("base", "mem_base")]
 RES, KAPPA = 40.0, 3.0
 RADIO = ("T310_EXPIRY", "HO_COMMAND_LATE", "DURING_HANDOVER", "RLC_MAX_RETX")
@@ -131,7 +135,7 @@ def load_events(folder, job, origin=0.0):
         except ValueError:
             continue
         b = (int(math.floor((x - origin) / RES)), int(math.floor((y - origin) / RES)), int(r["tgt"]))
-        ev.append((float(r["t_cmd"]), int(r["ue"]), b, zscore(r["outcome_obs"]), r["outcome_eval"]))
+        ev.append((float(r["t_cmd"]), int(r["ue"]), b, zscore(r["outcome_obs"]), r["outcome_eval"], float(r["t_final"]), int(r["in_window"])))
     ev.sort(key=lambda e: e[0])
     return ev
 
@@ -159,10 +163,63 @@ def corr(a, b):
     return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (sa * sb) if sa > 0 and sb > 0 else float("nan")
 
 
+def replay_skill(ev, kappa=KAPPA, tau=600.0, burn=0.1, deployed=True, score_window=True):
+    """Prequential skill of the shrinkage table.
+    deployed=False: the diagnostic of the first version (decision order, every label used at once, cumulative counts).
+    deployed=True : labels enter the table only when they are known (t_final; a label known at the instant of a decision
+                    is not yet used), the counts are forgotten with the time constant tau of the deployed rule; the
+                    table learns from all attempts of the run, only attempts decided in the measurement window are scored.
+    burn: share of the attempts (decision order) that is not scored."""
+    n = len(ev)
+    t = [e[0] for e in ev]; av = [e[5] for e in ev]; z = [e[3] for e in ev]; g = [e[2] for e in ev]
+    win = [bool(e[6]) for e in ev] if score_window else [True] * n
+    burn_n = int(n * burn)
+    S, C, L = {}, {}, {}
+    GS = GC = GL = 0.0
+    e_tab = e_glb = 0.0
+    order_a = sorted(range(n), key=lambda i: av[i])
+    p = 0
+
+    def add(j, at):
+        nonlocal GS, GC, GL
+        k = g[j]
+        if tau:
+            f = math.exp(-(at - L[k]) / tau) if C.get(k) else 1.0
+            S[k] = S.get(k, 0.0) * f + z[j]; C[k] = C.get(k, 0.0) * f + 1.0; L[k] = at
+            fg = math.exp(-(at - GL) / tau) if GC else 1.0
+            GS = GS * fg + z[j]; GC = GC * fg + 1.0; GL = at
+        else:
+            S[k] = S.get(k, 0.0) + z[j]; C[k] = C.get(k, 0.0) + 1.0; GS += z[j]; GC += 1.0
+
+    for i in range(n):
+        T = t[i]
+        if deployed:
+            while p < n and av[order_a[p]] < T:
+                j = order_a[p]; add(j, av[j]); p += 1
+        k = g[i]
+        if tau and C.get(k):
+            fk = math.exp(-(T - L[k]) / tau)
+        else:
+            fk = 1.0
+        fg = math.exp(-(T - GL) / tau) if (tau and GC) else 1.0
+        sk, ck = S.get(k, 0.0) * fk, C.get(k, 0.0) * fk
+        gs, gc = GS * fg, GC * fg
+        gm = gs / gc if gc > 1e-12 else 0.0
+        if i >= burn_n and win[i]:
+            pred = (sk + kappa * gm) / (ck + kappa)
+            e_tab += (z[i] - pred) ** 2; e_glb += (z[i] - gm) ** 2
+        if not deployed:
+            add(i, T)
+    return 1 - e_tab / e_glb if e_glb > 0 else float("nan")
+
+
 def repeatability(ev):
-    """Indices of one event list (sorted by time)."""
+    """Indices of one event list (sorted by decision time).  rho, events per place and the split-half correlation use
+    the attempts decided in the measurement window; skill is the deployed replay (skill_legacy: first version)."""
     if len(ev) < 20:
         return None
+    full = ev
+    ev = [e for e in ev if e[6]]                    # attempts decided in the measurement window (after the discarded start)
     z = [e[3] for e in ev]
     g = [e[2] for e in ev]
     rho = icc(z, g)
@@ -187,8 +244,10 @@ def repeatability(ev):
             b[e[2]] += 1; zb[e[2]] += e[3]
     both = [k for k in cnt if a[k] >= 3 and b[k] >= 3]
     half = corr([za[k] / a[k] for k in both], [zb[k] / b[k] for k in both]) if len(both) >= 10 else float("nan")
+    skill_legacy_window = (1 - e_tab / e_glb) if e_glb > 0 else float("nan")
     return dict(rho=rho, n=len(z) / len(cnt), places=len(cnt), events=len(z),
-                skill=(1 - e_tab / e_glb) if e_glb > 0 else float("nan"),
+                skill=replay_skill(full), skill_legacy=replay_skill(full, deployed=False, tau=None, score_window=False),
+                skill_legacy_window=skill_legacy_window,
                 law=(max(rho, 0.0) * w / nev) if rho == rho and nev else float("nan"), half=half,
                 share_un=sum(1 for v in ev if v[3] > 0) / len(z), share_late=sum(1 for v in ev if v[3] < 0) / len(z))
 
@@ -211,11 +270,11 @@ def part1(rows, folder, js):
         # pooled over the seeds of the cell (in the urban layout the buildings are the same for every seed)
         pooled_ev = []
         for i, r in enumerate(rr):
-            pooled_ev += [(e[0] + 1e6 * i, e[1], e[2], e[3], e[4]) for e in load_events(folder, r["job_id"], org)]
+            pooled_ev += [(e[0] + 1e6 * i, e[1], e[2], e[3], e[4], e[5] + 1e6 * i, e[6]) for e in load_events(folder, r["job_id"], org)]
         pooled = repeatability(pooled_ev)
         name = "ISD %d, %d m/s" % c
         if per:
-            st = {k: mci([p[k] for p in per]) for k in ("rho", "n", "skill", "law", "half", "events", "share_un")}
+            st = {k: mci([p[k] for p in per]) for k in ("rho", "n", "skill", "skill_legacy", "law", "half", "events", "share_un")}
             P("    %-16s %5d %7.3f %7.2f %7.3f %7.3f %7.3f %7.0f %7.3f   (mean of the runs)"
               % (name, len(per), st["rho"][0], st["n"][0], st["skill"][0], st["law"][0], st["half"][0],
                  st["events"][0], st["share_un"][0]))
@@ -316,11 +375,12 @@ def main():
         part1(rows, folder, d)
         part2(rows, d)
         part3(rows, folder, d)
-    with open(os.path.join(ROOT, "report_mem.txt"), "w", encoding="utf-8") as f:
+    os.makedirs(OUTDIR, exist_ok=True)
+    with open(os.path.join(OUTDIR, "report_mem.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(OUT) + "\n")
-    with open(os.path.join(ROOT, "report_mem.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(OUTDIR, "report_mem.json"), "w", encoding="utf-8") as f:
         json.dump(js, f, indent=1)
-    print("written: %s" % os.path.join(ROOT, "report_mem.txt"))
+    print("written: %s" % os.path.join(OUTDIR, "report_mem.txt"))
 
 
 if __name__ == "__main__":
